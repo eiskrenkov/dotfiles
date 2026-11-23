@@ -470,6 +470,16 @@ set-hook -g after-split-window "run-shell -b \"~/.config/tmux/scripts/pane-color
 set -g focus-events on
 set-hook -g pane-focus-in "run-shell -b \"~/.config/tmux/scripts/claude-notify-clear.sh '#{pane_id}'\""
 
+# -- extended keys -------------------------------------------------------------
+# Pass modified keys (Shift+Enter, Ctrl+Enter, …) through to apps that ask for
+# them, so Claude Code sees Shift+Enter as a newline instead of a bare Enter.
+# With extended-keys off tmux collapses Shift+Enter to \r. `on` forwards them
+# only to apps that request it; the extkeys feature tells tmux Ghostty (and
+# Muxify's embedded libghostty) can send them.
+set -g extended-keys on
+set -g extended-keys-format csi-u
+set -as terminal-features 'xterm-ghostty:extkeys'
+
 # -- no status line ------------------------------------------------------------
 # Muxify's header shows the session and its window selector, and its sidebar
 # lists every session and window, so tmux's own bar would only repeat them.
