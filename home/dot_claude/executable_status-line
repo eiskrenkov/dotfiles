@@ -3,7 +3,7 @@
 # Reads Claude Code context window JSON from stdin and renders a visual status bar.
 # Output:
 #   [██████░░░░] 63% - ctx | [██░░░░░░░░] 20% - 5h usage (resets 4pm) | [█░░░░░░░░░] 10% - 7d usage
-#   Model Name | session_id
+#   Model Name - effort | primary|secondary | session_id
 
 input=$(cat)
 
@@ -69,4 +69,24 @@ session=$(echo "$input" | jq -r '.session_id // "no-session"')
 if [ -n "$effort" ]; then
   model="$model - $effort"
 fi
+
+# Account label. The status line JSON carries no account info, so:
+#   - the `-2` launchers authenticate via CLAUDE_CODE_OAUTH_TOKEN (secondary
+#     account) without touching ~/.claude.json. Claude Code strips that token
+#     from our environment, so they also set CLAUDE_ACCOUNT=secondary, which wins;
+#   - otherwise use the /login account recorded in ~/.claude.json.
+if [ "$CLAUDE_ACCOUNT" = "secondary" ]; then
+  email="egor.iskrenkov.secondary@tripledotstudios.com"
+else
+  email=$(jq -r '.oauthAccount.emailAddress // empty' "${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json" 2>/dev/null)
+fi
+case "$email" in
+  egor.iskrenkov@tripledotstudios.com)           account="primary" ;;
+  egor.iskrenkov.secondary@tripledotstudios.com) account="secondary" ;;
+  *)                                             account="" ;;
+esac
+if [ -n "$account" ]; then
+  model="$model | $account"
+fi
+
 printf '\n%b%s | %s%b' "$dim" "$model" "$session" "$rst"
