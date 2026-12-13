@@ -453,6 +453,16 @@ set -g mode-keys vi
 set -g pane-border-status top
 set -g pane-border-format " #[fg=colour232,bg=#{?@pane_color,#{@pane_color},colour245}] #{?@pane_label,#{@pane_label},#{pane_current_command}} #[default]"
 
+# -- window names --------------------------------------------------------------
+# Muxify's header tabs show the tmux window name, which automatic-rename sets
+# from pane_current_command — for Claude Code that's its version ("2.1.316").
+# Name windows after the active pane instead:
+#   - Claude Code (command looks like a version): its conversation title, the
+#     pane title minus the leading "✳" glyph, cut to 24 chars
+#   - a shell: the basename of the current directory
+#   - anything else: the command, as before
+set -g automatic-rename-format '#{?pane_in_mode,[tmux],#{?#{m/r:^[0-9]+[.][0-9]+[.][0-9]+$,#{pane_current_command}},#{=/24/…:#{s/^[^a-zA-Z0-9]+ //:pane_title}},#{?#{m/r:^(fish|zsh|bash|sh)$,#{pane_current_command}},#{b:pane_current_path},#{pane_current_command}}}}#{?pane_dead,[dead],}'
+
 # assign a random label colour to every newly created pane
 set-hook -g after-new-session  "run-shell -b \"~/.config/tmux/scripts/pane-color.sh '#{pane_id}'\""
 set-hook -g after-new-window   "run-shell -b \"~/.config/tmux/scripts/pane-color.sh '#{pane_id}'\""

@@ -11,7 +11,6 @@ tap "hashicorp/tap"
 tap "arl/arl"
 tap "jesseduffield/lazygit"
 tap "glebglazov/tap"
-tap "mantrakp04/tap"
 
 # Brews
 brew "awscli"
@@ -30,7 +29,6 @@ brew "jq"
 brew "mise"
 brew "ranger"
 brew "zoxide"
-brew "jesseduffield/lazygit/lazygit"      # https://github.com/jesseduffield/lazygit
 brew "ripgrep"                            # https://github.com/BurntSushi/ripgrep
 brew "luarocks"                           # https://github.com/luarocks/luarocks
 brew "gitmux"                             # https://github.com/arl/gitmux
@@ -58,10 +56,8 @@ end
 cask "1password"
 cask "1password-cli"
 cask "alt-tab"
-cask "alacritty"
 cask "font-hack-nerd-font"
 cask "zed"
-cask "arc"
 cask "raycast"
 cask "figma"
 cask "istat-menus"
@@ -75,17 +71,13 @@ cask "telegram"
 cask "zoom"
 cask "postman"
 cask "orbstack"
-cask "bartender"
-cask "cursor"
-cask "ghostty"
 cask "hammerspoon"                        # native automation; powers Claude Code attention notifications
 cask "claude"
 cask "cloudflare-warp"
 cask "slack"
 cask "wispr-flow"
-# cask "steam"
-cask "thebrowsercompany-dia"
-cask "mantrakp04/tap/ardia"
+cask "steam"
+cask "ardia"
 # cask "gcloud-cli" if personal?
 
 if tds?
@@ -95,7 +87,6 @@ if tds?
 end
 
 if personal?
-  cask "github-copilot-for-xcode"
   cask "sf-symbols"
   cask "chromium"
 end

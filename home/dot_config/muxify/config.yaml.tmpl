@@ -46,3 +46,16 @@ keybindings:
   mark_unread: alt+cmd+u        # cmd+shift+u splits up (prefix + U)
   move_session: alt+cmd+m       # cmd+shift+m opens Sublime Merge (prefix + M)
   toggle_maximize: alt+cmd+enter # cmd+shift+enter zooms the tmux pane (prefix + z)
+
+sidebar:
+  # Windows as a tree: every Pane of a split Window gets its own row under the
+  # Window row (a one-Pane Window stays a single row; a Session's only Window
+  # is replaced by its Pane rows). Pins View > Show Panes on.
+  panes: true
+  # List every Window/Pane row of an open card instead of cutting at 5 with
+  # "N more…". Needs a Muxify build with sidebar.card_rows (~/dev/muxify).
+  card_rows: all
+
+update:
+  # Offer every Tip Build (a build of each commit on master), not just Releases.
+  channel: tip
