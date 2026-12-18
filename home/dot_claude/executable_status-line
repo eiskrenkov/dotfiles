@@ -2,7 +2,7 @@
 
 # Reads Claude Code context window JSON from stdin and renders a visual status bar.
 # Output:
-#   [██████░░░░] 63% - ctx | [██░░░░░░░░] 20% - 5h usage (resets 4pm) | [█░░░░░░░░░] 10% - 7d usage
+#   [██████░░░░] 63% / 400k | [██░░░░░░░░] 20% - 5h usage (resets 4pm) | [█░░░░░░░░░] 10% - 7d usage
 #   Model Name - effort | primary|secondary | session_id
 
 input=$(cat)
@@ -33,12 +33,23 @@ ctx_used=$(echo "$input" | jq -r '.context_window.used_percentage // 0')
 ctx_pct=$(printf "%.0f" "$ctx_used")
 ctx_bar=$(make_bar "$ctx_pct")
 
+# Since Claude Code v2.1.336, used_percentage is relative to the auto-compact
+# window (100% = compaction), not the model's full context window. The window
+# itself isn't in the status line JSON, so honour CLAUDE_CODE_AUTO_COMPACT_WINDOW
+# when set and otherwise assume the 400k default.
+ctx_window_raw="${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-400k}"
+case "$ctx_window_raw" in
+  *[kK]|*[mM]) ctx_window=$(printf '%s' "$ctx_window_raw" | tr '[:upper:]' '[:lower:]') ;;
+  *000000)     ctx_window="$(( ctx_window_raw / 1000000 ))m" ;;
+  *)           ctx_window="$(( ctx_window_raw / 1000 ))k" ;;
+esac
+
 five_used=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
 five_resets_at=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
 week_used=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
 
 parts=()
-parts+=("$(printf '%s %b%s%% - ctx%b' "$ctx_bar" "$dim" "$ctx_pct" "$rst")")
+parts+=("$(printf '%s %b%s%% / %s%b' "$ctx_bar" "$dim" "$ctx_pct" "$ctx_window" "$rst")")
 
 if [ -n "$five_used" ]; then
   pct=$(printf "%.0f" "$five_used")
