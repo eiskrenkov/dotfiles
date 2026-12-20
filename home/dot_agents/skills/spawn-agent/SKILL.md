@@ -7,18 +7,24 @@ argument-hint: "[directory] [task or handoff path]"
 # Spawn an agent
 
 1. Launch the same CLI that runs this session, in the requested directory or
-   else the current one. Read the installed CLI's help to establish its
-   fresh-session command and initial-prompt options. Report
-   unsupported settings instead of guessing flags. Preserve requested model and
-   permission settings; otherwise use CLI defaults. Launching alone does not
-   authorize a permissions bypass. Set a session name with the CLI's
+   else the current one. For Claude Code, launch with the fish alias that
+   matches this session's model: `cldo` for Opus, `cldf` for Fable; if
+   `$CLAUDE_ACCOUNT` is `secondary`, use `cldo-2` or `cldf-2`. For any other
+   model, ask. These aliases skip permission prompts; the user has authorized
+   that for spawned agents. Pass prompt and name options after the alias. For
+   other CLIs, read the installed CLI's help to establish its fresh-session
+   command and initial-prompt options, report unsupported settings instead of
+   guessing flags, and preserve requested model and permission settings;
+   otherwise use CLI defaults. Launching alone does not authorize a
+   permissions bypass there. Set a session name with the CLI's
    session-name option, such as `--name`: use the name the caller gives, or
    else a short name for the task. If the CLI has no such option, report that
    the CLI names the session itself.
-2. Put a long task in a unique OS temporary file, or use the supplied handoff
-   file. Pass a short prompt with its absolute path. Prefer CLI prompt options;
-   otherwise wait for the input prompt and paste through a tmux buffer. Quote
-   shell arguments; keep task text out of shell code.
+2. Put a long task in a new file `~/artifacts/YYYY-MM-DD-<task-slug>-task.md`,
+   or use the supplied handoff file. Pass a short prompt with its absolute
+   path. Prefer CLI prompt options; otherwise wait for the input prompt and
+   paste through a tmux buffer. Quote shell arguments; keep task text out of
+   shell code.
 3. Use tmux directly, and choose the pane the agent runs in:
    - When the agent belongs in a tmux session or window made for this task,
      list its panes:

@@ -12,8 +12,10 @@ argument-hint: "[next task]"
 2. Stop this session's writes, including workers and background commands that
    change shared files. Inspect the resulting working tree. Follow
    **matt-handoff** for the next task (its model invocation is disabled, so
-   read `~/.agents/skills/matt-handoff/SKILL.md` and apply it directly),
-   saving its document in a unique OS temporary directory.
+   read `~/.agents/skills/matt-handoff/SKILL.md` and apply it directly).
+   Save its document as `~/artifacts/YYYY-MM-DD-<task-slug>-handoff.md`, not
+   in the OS temporary directory that matt-handoff names; never overwrite an
+   existing file.
    Include the absolute working directory, branch, uncommitted work, active
    processes, next action, and completion checks. Reference existing artifacts
    instead of copying them.
@@ -21,9 +23,9 @@ argument-hint: "[next task]"
    example "Fix op-cache Touch ID prompt". Do not name the handoff, its file,
    or the transfer: the recipient's first prompt is about the handoff, so a
    CLI that names a session from that prompt gives a useless name.
-   Choose an absent acknowledgement-file path beside the handoff. From now on,
-   only monitor the transfer. Invoke **spawn-agent** with the session name and
-   this prompt, using absolute paths:
+   Use the absent path `<handoff-file without .md>.ack.md` for the
+   acknowledgement file. From now on, only monitor the transfer. Invoke
+   **spawn-agent** with the session name and this prompt, using absolute paths:
 
    > Read <handoff-file> and the repository instructions. Check the working
    > directory and working tree. Then write <acknowledgement-file> with the
