@@ -78,6 +78,7 @@ cask "slack"
 cask "wispr-flow"
 cask "steam"
 cask "ardia"
+cask "rex-app"
 # cask "gcloud-cli" if personal?
 
 if tds?
