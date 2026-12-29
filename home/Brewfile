@@ -43,6 +43,7 @@ brew "opencode"
 brew "libyaml"                            # required for compiling psych by ruby-build
 brew "bundletool" if tds?
 brew "go"
+brew "tailscale"
 
 if personal?
   brew "asc"
@@ -79,6 +80,7 @@ cask "wispr-flow"
 cask "steam"
 cask "ardia"
 cask "rex-app"
+cask "tailscale-app"
 # cask "gcloud-cli" if personal?
 
 if tds?
