@@ -4,7 +4,7 @@
 [user]
 	name = Egor Iskrenkov
 	email = egor@iskrenkov.me
-	signingkey = ~/.ssh/personal.pub
+	signingkey = ~/.ssh/id_rsa.pub
 
 [init]
 	defaultBranch = master
