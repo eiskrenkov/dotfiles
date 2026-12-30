@@ -1,9 +1,14 @@
-# Label the current tmux pane with the short cwd, git branch, and the command
+# Label the current tmux or Rex pane with the short cwd, git branch, and the command
 # being run, so panes stay distinguishable across splits. The label lives in the
 # @pane_label user option, which tmux's pane-border-format renders as a chip on
 # the pane's top border (see ~/.config/tmux/tmux.conf.local). The Claude Code
-# pane-name Stop hook later appends "| <generated name>" for claude panes,
+# pane-name hook later appends "| <session title>" for claude panes,
 # preserving the "<path> → ⎇ <branch> → <cmd>" prefix this sets.
+#
+# In a Rex pane the same label is set with `rex block rename`. Rex labels are
+# plain text, so the #[…] styles described below are stripped there. tmux wins
+# when both are present: tmux inside Rex inherits $REX_BLOCK, which then names
+# the pane holding the whole tmux client.
 #
 # Label = "<short cwd> → ⎇ <branch> → <cmd>", where <short cwd> matches the fish
 # prompt's prompt_pwd (e.g. ~/.l/s/chezmoi), <branch> is the current git branch
@@ -144,7 +149,7 @@ function __pane_k8s_target --argument-names cmdline
 end
 
 function __pane_label_render
-    test -n "$TMUX_PANE"; or return
+    test -n "$TMUX_PANE$REX_BLOCK"; or return
 
     # tmux #[…] style tokens, one per info type on the chip. The chip is dark text
     # on the bright per-pane @pane_color bg (see tmux.conf.local), so colour can't
@@ -176,6 +181,13 @@ function __pane_label_render
         else
             set label "$label$s_plain → $s_cmd$__pane_cmd_label"
         end
+    end
+
+    if test -z "$TMUX_PANE"
+        # The short timeout keeps a stuck Rex server from holding up the prompt.
+        set label (string replace -ra '#\[[^\]]*\]' '' -- $label | string trim | string replace -ra ' +' ' ')
+        rex --autostart=false --timeout 1s block rename -- $REX_BLOCK "$label" >/dev/null 2>&1
+        return
     end
 
     tmux set-option -p -t $TMUX_PANE @pane_label "$label" 2>/dev/null

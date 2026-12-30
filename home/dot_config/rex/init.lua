@@ -289,12 +289,13 @@ local SETTINGS = {
   { "terminal.advanced_fonts.smoothing", true }, -- Ghostty's font-thicken
   { "terminal.colors.display_p3", true },        -- window-colorspace
   { "interface.undo_close.confirm", "never" },   -- confirm-close-surface
+  { "interface.panes.headers", "always_show" },  -- pane-border-status
 }
 
 rex.action{
   name = "apply_settings",
   title = "Apply Dotfiles Settings",
-  description = "Font, colors and closing behaviour from init.lua",
+  description = "Font, colors, pane headers and closing behaviour from init.lua",
   run = function()
     for _, s in ipairs(SETTINGS) do
       rex.client.queue("client.setting." .. s[1], { value = s[2] })
