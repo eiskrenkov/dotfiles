@@ -6,6 +6,7 @@
 
 local HOME = os.getenv("HOME")
 local FISH = "/opt/homebrew/bin/fish"
+local REX = "/opt/homebrew/bin/rex"
 local SHELL = "com.superlogical.terminal.shell"
 local TERMINAL = "com.superlogical.terminal"
 
@@ -109,16 +110,30 @@ local function list_projects()
   return projects
 end
 
+-- Sessions on this machine, or on `host`. Goes through the CLI because rex.call
+-- talks to whichever server owns the focused session, which may be remote.
+-- The short timeout keeps an offline host from holding up the picker.
+local function list_sessions(host)
+  local argv = { REX, "--timeout", "2s", "ls", "--json" }
+  if host then argv[#argv + 1] = "-S"; argv[#argv + 1] = host end
+  local r, err = rex.exec(argv, { timeout = 5 })
+  if not r then return nil, err end
+  if not r.ok then return nil, r.stderr end
+  local listed, decode_err = rex.json.decode(r.stdout)
+  if not listed then return nil, decode_err end
+  return listed.sessions or {}
+end
+
 rex.action{
   name = "projects",
   title = "Go to Project…",
-  description = "Switch to a running session, or start one in a project or worktree",
+  description = "Switch to a running session on any host, or start one here in a project or worktree",
   keywords = "session worktree pop muxify",
   args = { path = "string?" }, -- skips the picker: rex do projects path=~/dev/foo
   run = function(ctx, args)
     local projects = list_projects()
-    local listed, err = rex.call("session.list")
-    if not listed then error(err, 0) end
+    local sessions, err = list_sessions()
+    if not sessions then error(err, 0) end
 
     local by_label, by_path = {}, {}
     for _, p in ipairs(projects) do
@@ -126,9 +141,11 @@ rex.action{
       by_path[p.path] = p
     end
 
-    -- Live sessions first, then everything that isn't running yet.
-    local items, live = {}, {}
-    for _, s in ipairs(listed.sessions or {}) do
+    -- Live sessions first (this machine's, then other hosts'), then everything
+    -- that isn't running here yet. Only local sessions count as `live`: helix
+    -- running on M1 must not hide or replace helix on this machine.
+    local items, live, is_remote = {}, {}, {}
+    for _, s in ipairs(sessions) do
       local p = by_label[s.label]
       if p and not live[p.path] then live[p.path] = s.session_id end
       items[#items + 1] = {
@@ -138,6 +155,20 @@ rex.action{
         icon = "terminal",
         detail = s.session_id == ctx.session_id and "current" or "running",
       }
+    end
+    for _, host in ipairs(rex.servers()) do
+      local remote, remote_err = list_sessions(host)
+      if not remote then rex.log("warn", "projects: skipping " .. host .. ": " .. remote_err) end
+      for _, s in ipairs(remote or {}) do
+        is_remote[s.session_id] = true
+        items[#items + 1] = {
+          id = s.session_id,
+          title = s.label,
+          subtitle = "on " .. host,
+          icon = "server",
+          detail = s.session_id == ctx.session_id and "current" or "running",
+        }
+      end
     end
     for _, p in ipairs(projects) do
       if not live[p.path] and #items < 2000 then
@@ -169,18 +200,25 @@ rex.action{
     if not session_id then
       local p = by_path[choice]
       if not p then error("not a project: " .. choice, 0) end
-      local created, create_err = rex.call("session.create", {
-        label = p.label,
-        initial_windows = {
-          { layout = rex.layout.block{ flavor = SHELL, options = { cwd = p.path } } },
-        },
-      })
-      if not created then error(create_err, 0) end
+      -- CLI for the same reason as list_sessions: always create it here.
+      local r, create_err = rex.exec({ REX, "new", p.label, "-c", p.path, "--json" }, { timeout = 15 })
+      if not r then error(create_err, 0) end
+      if not r.ok then error(r.stderr, 0) end
+      local created, decode_err = rex.json.decode(r.stdout)
+      if not created then error(decode_err, 0) end
       session_id = created.session_id
     end
 
     if ctx.client_id then
-      rex.client.queue("session.select", { session_id = session_id })
+      if is_remote[session_id] then
+        -- session.select fails for other hosts' sessions ("no host lists it"),
+        -- so open what the sidebar's Copy Session Link gives.
+        local r, open_err = rex.exec({ "/usr/bin/open", "rex://session/" .. session_id }, { timeout = 5 })
+        if not r then error(open_err, 0) end
+        if not r.ok then error(r.stderr, 0) end
+      else
+        rex.client.queue("session.select", { session_id = session_id })
+      end
     end
     return { session_id = session_id }
   end,
