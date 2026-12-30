@@ -1,7 +1,0 @@
-function claude-dangerously-skip-permissions-fable-2 --description "Launch Claude Code (Fable) on the secondary account, skipping permission prompts"
-    # Behind the `cldf-2` alias. Same as `cldf`, but authenticated with the
-    # secondary account's OAuth token, read from 1Password at `chezmoi apply`.
-    # CLAUDE_ACCOUNT is for the status line label: Claude Code strips the token
-    # from the status line's environment, so it can't be detected directly.
-    CLAUDE_ACCOUNT=secondary CLAUDE_CODE_OAUTH_TOKEN='{{ onepasswordRead "op://TDS/xcd5gmvibsdvpc4nmxl7rzcomm/credential" }}' claude-dangerously-skip-permissions-fable $argv
-end
