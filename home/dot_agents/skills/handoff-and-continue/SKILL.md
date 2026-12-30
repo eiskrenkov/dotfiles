@@ -1,6 +1,6 @@
 ---
 name: handoff-and-continue
-description: Hand off the current task and start a fresh agent in a tmux pane without manually reopening it.
+description: Hand off the current task and start a fresh agent in a Rex pane without manually reopening it.
 argument-hint: "[next task]"
 ---
 
@@ -35,8 +35,8 @@ argument-hint: "[next task]"
 
 4. Within two minutes, read the acknowledgement and check that it matches the
    handoff and next task. Check the recipient's pane for startup errors. On
-   success, report the pane ID, handoff path, and next action, then end this
+   success, report the block ID, handoff path, and next action, then end this
    turn. Retain the old pane and the files. Change focus only if requested.
 5. If startup or acknowledgement fails, report the transfer as unconfirmed with
-   its pane ID and saved paths. Keep edits stopped while the recipient may run.
+   its block ID and saved paths. Keep edits stopped while the recipient may run.
    Inspect or stop it before resuming writes or launching a replacement.
